@@ -7,7 +7,11 @@ authors = ["g.tarasov <g.tarasov@tbank.ru>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.12"
+python = ">=3.12,<3.15"
+aiogram = "^3.25.0"
+fastapi = "^0.129.0"
+pydantic-settings = "^2.13.0"
+structlog = "^25.5.0"
 
 
 [tool.poetry.dev-dependencies]
@@ -20,7 +24,61 @@ pytest-deadfixtures = "*"
 pytest-mock = "*"
 pytest-repeat = "*"
 pytest-asyncio = "*"
+mypy = ">=1.19.1,<2.0.0"
+
+
+[tool.ruff]
+line-length = 88
+indent-width = 4
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "A005", # Checks for modules that use the same names as Python standard-library modules.
+    "B008", # Checks for function calls in default function arguments.
+    "COM812", # Checks for the absence of trailing commas.
+    "D100", # Checks for undocumented public module definitions.
+    "D104", # Checks for undocumented public package definitions.
+    "D105", # Checks for undocumented magic method definitions.
+    "D107", # Checks for public __init__ method definitions that are missing docstrings.
+    "D203", # Checks for docstrings on class definitions that are not preceded by a blank line.
+    "D213", # Checks for docstring summary lines that are not positioned on the second physical line of the docstring.
+    "G004", # Checks for uses of f-strings to format logging messages.
+    "ISC001", # Checks for implicitly concatenated strings on a single line.
+    "RUF001", # Checks for ambiguous Unicode characters in strings.
+    "RUF002", # Checks for ambiguous Unicode characters in docstrings.
+    "RUF003", # Checks for ambiguous Unicode characters in comments.
+    "T201", # Print statements
+    "S311" # Random choice allowed
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = [
+    "F401", # Checks for unused imports.
+]
+"tests/**.py" = [
+    "S101", # Checks for uses of the assert keyword.
+    "SLF001", # Checks for accesses on "private" class members.
+    "FBT001", # Checks for the use of boolean positional arguments in function definitions, as determined by the presence of a bool type hint.
+    "INP001" # Checks for adding __init__.py file
+]
+"functional_tests/**.py" = [
+    "S101", # Checks for uses of the assert keyword.
+]
+"migrations/**.py" = [
+    "D103", # Checks for undocumented public function definitions.
+]
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
+
+[tool.ruff.lint.pylint]
+max-args = 7
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+pythonpath = ["./src"]
