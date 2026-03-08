@@ -4,6 +4,7 @@
 .env
 
 tests/__pycache__
+.coverage
 __pycache__
 .pytest_cache
 .mypy_cache
