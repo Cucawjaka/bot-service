@@ -1,45 +1,57 @@
-import asyncio
+from typing import TYPE_CHECKING
 
 import structlog
-from aiogram import Bot, Dispatcher
-from aiogram.types import BotCommand
+import uvicorn
 
-from application.services.command import command_service
-from config import TelegramConfig
-from infrastructure.bot.handlers.handlers import router
-from infrastructure.bot.middlewares.bot_middleware import LogMiddleware
+from config import AppConfig, RestServerConfig
+from di.container import create_container
+from di.providers.grpc_repositories import GRPCRepositoriesProvider
+from infrastructure.bot.bootstrap import create_dispatcher
+from infrastructure.rest_server.bootstrap import create_app
+from logger_config import configure_logging
 
-structlog.configure(
-    processors=[
-        structlog.contextvars.merge_contextvars,
-        structlog.processors.TimeStamper(fmt="iso"),
-        structlog.processors.add_log_level,
-        structlog.processors.JSONRenderer(),
-    ]
-)
-logger = structlog.getLogger("bot-service")
+if TYPE_CHECKING:
+    from aiogram import Dispatcher
+    from fastapi import FastAPI
 
 
-async def main() -> None:
+logger = structlog.getLogger(__name__)
+
+
+def main() -> None:
     """Точка запуска приложения."""
-    dp: Dispatcher = Dispatcher()
-    router.message.middleware(LogMiddleware())
-    dp.include_router(router)
+    configure_logging()
 
     try:
-        bot_config = TelegramConfig()
+        app_config = AppConfig()
+        rest_server_config = RestServerConfig()
     except Exception as e:
-        logger.exception("Failed to load configuration", error=str(e))
+        logger.exception("Ошибка при загрузке конфигурации", error=str(e))
         return
 
-    bot: Bot = Bot(token=bot_config.bot_token.get_secret_value())
-    await bot.set_my_commands(
-        [BotCommand(**command) for command in command_service.commands]
+    if app_config.grpc_client_mode:
+        container = create_container(
+            repositories_provider=GRPCRepositoriesProvider(),
+        )
+    else:
+        container = create_container()
+
+    dp: Dispatcher = create_dispatcher(container)
+
+    app: FastAPI = create_app(
+        dp,
+        container,
+        test_mode=app_config.test_mode,
+        grpc_mode=app_config.grpc_server_mode,
     )
 
-    await dp.start_polling(bot)
+    uvicorn.run(
+        app=app,
+        host=rest_server_config.rest_server_host,
+        port=rest_server_config.rest_server_port,
+    )
 
 
 if __name__ == "__main__":
     logger.info("Start server")
-    asyncio.run(main())
+    main()
