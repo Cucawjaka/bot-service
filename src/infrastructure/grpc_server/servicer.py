@@ -28,6 +28,18 @@ class BotServiceServicer(pb2_grpc.BotServiceServicer):
         use_case: FromDishka[SendNotificationUseCase],
     ) -> Empty:
         """Обрабатывает обновление ссылки."""
+        return await self._process_update(
+            request=request,
+            context=context,
+            use_case=use_case,
+        )
+
+    async def _process_update(
+        self,
+        request: pb2.LinkUpdate,
+        context: grpc.aio.ServicerContext,
+        use_case: SendNotificationUseCase,
+    ) -> Empty:
         logger.info("Получено обновление по ссылке")
 
         try:

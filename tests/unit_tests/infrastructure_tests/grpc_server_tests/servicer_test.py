@@ -25,7 +25,7 @@ async def test_process_update(
         tg_chat_ids=[1, 2],
     )
 
-    result = await BotServiceServicer().ProcessUpdate(
+    result = await BotServiceServicer()._process_update(
         request=request,
         context=mock_context,
         use_case=mock_use_case,
@@ -61,7 +61,7 @@ async def test_process_update_with_invalid_request(
         tg_chat_ids=[1],
     )
 
-    await BotServiceServicer().ProcessUpdate(
+    await BotServiceServicer()._process_update(
         request=request,
         context=mock_context,
         use_case=mock_use_case,
@@ -100,7 +100,7 @@ async def test_process_update_with_unhandled_error(
 
     mock_use_case.execute.side_effect = RuntimeError("boom")
 
-    await BotServiceServicer().ProcessUpdate(
+    await BotServiceServicer()._process_update(
         request=request,
         context=mock_context,
         use_case=mock_use_case,
