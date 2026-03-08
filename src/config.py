@@ -15,7 +15,35 @@ class BaseConfig(BaseSettings):
     )
 
 
+class AppConfig(BaseConfig):
+    """Класс с конфигурацией для приложения."""
+
+    test_mode: bool = Field(default=False)
+    grpc_server_mode: bool = Field(default=False)
+    grpc_client_mode: bool = Field(default=False)
+
+
 class TelegramConfig(BaseConfig):
     """Класс с конфигурацией для Telegram бота."""
 
     bot_token: SecretStr = Field(default=...)
+
+
+class RestServerConfig(BaseConfig):
+    """Класс с конфигурацей для веб сервера."""
+
+    rest_server_host: str = Field(default=...)
+    rest_server_port: int = Field(default=...)
+
+
+class GRPCServerCongig(BaseConfig):
+    """Класс с конфигурацией для gRPC сервера."""
+
+    grpc_server_endpoint: str = Field(default=...)
+
+
+class HTTPClientsConfig(BaseConfig):
+    """Класс с конфигурацией для http клиентов."""
+
+    scrapper_rest_base_url: str = Field(default=...)
+    scrapper_grpc_endpoint: str = Field(default=...)
