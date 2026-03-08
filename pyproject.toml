@@ -12,9 +12,13 @@ aiogram = "^3.25.0"
 fastapi = "^0.129.0"
 pydantic-settings = "^2.13.0"
 structlog = "^25.5.0"
+uvicorn = "^0.41.0"
+httpx = "^0.28.1"
+dishka = "^1.8.0"
+grpcio = "^1.78.0"
 
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 black = "^24.8.0"
 isort = "^5.13.2"
 ruff = "^0.6.1"
@@ -25,12 +29,14 @@ pytest-mock = "*"
 pytest-repeat = "*"
 pytest-asyncio = "*"
 mypy = ">=1.19.1,<2.0.0"
+grpcio-tools = ">=1.78.0,<2.0.0"
 
 
 [tool.ruff]
 line-length = 88
 indent-width = 4
 target-version = "py312"
+extend-exclude = ["**/*_pb2.py", "**/*_pb2.pyi", "**/*_pb2_grpc.py"]
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -44,6 +50,7 @@ ignore = [
     "D107", # Checks for public __init__ method definitions that are missing docstrings.
     "D203", # Checks for docstrings on class definitions that are not preceded by a blank line.
     "D213", # Checks for docstring summary lines that are not positioned on the second physical line of the docstring.
+    "D407",
     "G004", # Checks for uses of f-strings to format logging messages.
     "ISC001", # Checks for implicitly concatenated strings on a single line.
     "RUF001", # Checks for ambiguous Unicode characters in strings.
@@ -82,3 +89,47 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 pythonpath = ["./src"]
+filterwarnings = [
+    "ignore:`dishka.integrations.starlette` will be removed in `dishka==2.0`:DeprecationWarning",
+]
+
+[tool.mypy]
+exclude = '''(?x)(
+    (^|/)tests/
+  | (^|/)src/infrastructure/grpc/protos/
+)'''
+
+[[tool.mypy.overrides]]
+module = [
+  "infrastructure.grpc.protos.bot_service.*",
+  "infrastructure.grpc.protos.scrapper_service.*",
+]
+ignore_errors = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = [
+  "grpc",
+  "grpc.*",
+  "google.protobuf",
+  "google.protobuf.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+  "infrastructure.grpc_server.*",
+  "infrastructure.repositories.chat.grpc",
+  "infrastructure.repositories.link.grpc",
+]
+disallow_subclassing_any = false
+
+[tool.black]
+force-exclude = '''
+(
+  .*_pb2\.py
+  | .*_pb2\.pyi
+  | .*_pb2_grpc\.py
+)
+'''
+
