@@ -1725,7 +1725,7 @@ cli = ["click (>=5.0)"]
 
 [[package]]
 name = "ruff"
-version = "0.6.1"
+version = "0.6.9"
 description = "An extremely fast Python linter and code formatter, written in Rust."
 optional = false
 python-versions = ">=3.7"

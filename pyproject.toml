@@ -28,6 +28,7 @@ pytest-deadfixtures = "*"
 pytest-mock = "*"
 pytest-repeat = "*"
 pytest-asyncio = "*"
+
 mypy = ">=1.19.1,<2.0.0"
 grpcio-tools = ">=1.78.0,<2.0.0"
 
@@ -83,9 +84,11 @@ split-on-trailing-comma = false
 [tool.ruff.lint.pylint]
 max-args = 7
 
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
 
 [tool.pytest.ini_options]
 pythonpath = ["./src"]
@@ -132,4 +135,5 @@ force-exclude = '''
   | .*_pb2_grpc\.py
 )
 '''
+
 
