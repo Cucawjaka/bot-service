@@ -1,18 +1,19 @@
 import pytest
+from pytest_mock import AsyncMockType, MockerFixture
 
-from application.services.command import CommandService
+from application.interfaces.notification_sender import INotificationSender
+from application.services.user_notification import UserNotificationService
 
 
 @pytest.fixture
-def command_service() -> CommandService:
-    """Фикстура для создания экземпляра CommandService с предопределенными командами."""
-    command_service = CommandService()
-    command_service._commands = [
-        {"command": "start", "description": "Запуск бота"},
-        {
-            "command": "help",
-            "description": "Получение справки по доступным командам",
-        },
-    ]
+def mock_sender(mocker: MockerFixture) -> AsyncMockType:
+    """Создает мок для INotificationSender."""
+    return mocker.AsyncMock(speс=INotificationSender)
 
-    return command_service
+
+@pytest.fixture
+def user_notification_service(
+    mock_sender: AsyncMockType,
+) -> UserNotificationService:
+    """Создает экземпляр UserNotificationService."""
+    return UserNotificationService(mock_sender)
