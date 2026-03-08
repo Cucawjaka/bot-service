@@ -20,6 +20,8 @@ cp .env.example .env
 bot_token=your_telegram_bot_token
 ```
 
+Переменная `TEST_MODE=false` отключает поллинг апи телеграма, переменная `GRPC_SERVER_MODE=true` запускает grpc сервер
+
 ### 3. Запуск бота
 
 ```bash
