@@ -5,6 +5,7 @@ import uvicorn
 
 from config import AppConfig, RestServerConfig
 from di.container import create_container
+from di.providers.aiogram_noop import NoopAiogramProvider
 from di.providers.grpc_repositories import GRPCRepositoriesProvider
 from infrastructure.bot.bootstrap import create_dispatcher
 from infrastructure.rest_server.bootstrap import create_app
@@ -31,7 +32,10 @@ def main() -> None:
 
     if app_config.grpc_client_mode:
         container = create_container(
-            repositories_provider=GRPCRepositoriesProvider(),
+            repositories_provider=GRPCRepositoriesProvider()
+            if app_config.grpc_client_mode
+            else None,
+            aiogram_provider=NoopAiogramProvider() if app_config.test_mode else None,
         )
     else:
         container = create_container()
