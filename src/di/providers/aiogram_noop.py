@@ -1,10 +1,6 @@
-from collections.abc import AsyncGenerator
-
-from aiogram import Bot
 from dishka import Provider, Scope, provide
 
 from application.interfaces.notification_sender import INotificationSender
-from config import TelegramConfig
 from infrastructure.bot.senders.noop_sender import NoopSender
 
 

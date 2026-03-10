@@ -32,9 +32,9 @@ def main() -> None:
 
     if app_config.grpc_client_mode:
         container = create_container(
-            repositories_provider=GRPCRepositoriesProvider()
-            if app_config.grpc_client_mode
-            else None,
+            repositories_provider=(
+                GRPCRepositoriesProvider() if app_config.grpc_client_mode else None
+            ),
             aiogram_provider=NoopAiogramProvider() if app_config.test_mode else None,
         )
     else:
