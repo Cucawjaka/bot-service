@@ -96,6 +96,9 @@ pythonpath = ["./src"]
 filterwarnings = [
     "ignore:`dishka.integrations.starlette` will be removed in `dishka==2.0`:DeprecationWarning",
 ]
+markers = [
+    "e2e: end-to-end tests against dockerized service",
+]
 
 [tool.mypy]
 exclude = '''(?x)(
