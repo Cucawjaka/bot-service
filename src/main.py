@@ -30,15 +30,12 @@ def main() -> None:
         logger.exception("Ошибка при загрузке конфигурации", error=str(e))
         return
 
-    if app_config.grpc_client_mode:
-        container = create_container(
-            repositories_provider=(
-                GRPCRepositoriesProvider() if app_config.grpc_client_mode else None
-            ),
-            aiogram_provider=NoopAiogramProvider() if app_config.test_mode else None,
-        )
-    else:
-        container = create_container()
+    container = create_container(
+        repositories_provider=(
+            GRPCRepositoriesProvider() if app_config.grpc_client_mode else None
+        ),
+        aiogram_provider=NoopAiogramProvider() if app_config.test_mode else None,
+    )
 
     dp: Dispatcher = create_dispatcher(container)
 
