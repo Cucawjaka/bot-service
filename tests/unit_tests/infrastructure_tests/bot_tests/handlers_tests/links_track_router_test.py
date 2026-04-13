@@ -183,13 +183,14 @@ async def test_unknown_command_during_track_handler(
 async def test_on_link_input(
     mock_message: AsyncMockType,
     mock_state: MockType,
+    mock_validate_link_service: MockType,
 ) -> None:
     """Проверяет обработку ввода ссылки."""
-    mock_message.text = "https://example.com"
+    mock_message.text = "https://github.com"
 
-    await on_link_input(mock_message, mock_state)
+    await on_link_input(mock_message, mock_state, mock_validate_link_service)
 
-    mock_state.update_data.assert_awaited_once_with(link="https://example.com")
+    mock_state.update_data.assert_awaited_once_with(link="https://github.com")
     mock_message.answer.assert_awaited_once_with(
         STATE_TO_MESSAGE_MAP[TrackLinkStates.waiting_for_tags.state],
         reply_markup=STATE_TO_KBD_MAP[TrackLinkStates.waiting_for_tags.state],

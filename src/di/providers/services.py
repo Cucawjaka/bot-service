@@ -2,6 +2,7 @@ from dishka import Provider, Scope, provide
 
 from application.interfaces.notification_sender import INotificationSender
 from application.services.user_notification import UserNotificationService
+from application.services.validate_link import ValidateLinkServise
 
 
 class ServicesProvider(Provider):
@@ -23,3 +24,13 @@ class ServicesProvider(Provider):
 
         """
         return UserNotificationService(notification_sender=aiogram_sender)
+
+    @provide(scope=Scope.APP)
+    def validate_link_service(self) -> ValidateLinkServise:
+        """Фабрика для создания экземпляра ValidateLinkServise.
+
+        Returns:
+            ValidateLinkServise: экземпляр ValidateLinkServise.
+
+        """
+        return ValidateLinkServise()

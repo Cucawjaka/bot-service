@@ -36,3 +36,12 @@ def mock_state(mocker: MockerFixture) -> MockType:
     state.get_data = mocker.AsyncMock(return_value={})
 
     return state
+
+
+@pytest.fixture
+def mock_validate_link_service(mocker: MockerFixture) -> MockType:
+    """Возвращает мок для ValidateLinkServise."""
+    validate_link_service = mocker.Mock()
+    validate_link_service.is_valid = mocker.Mock(return_value=True)
+
+    return validate_link_service

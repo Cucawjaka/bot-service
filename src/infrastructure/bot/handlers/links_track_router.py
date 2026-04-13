@@ -9,6 +9,7 @@ from dishka.integrations.aiogram import FromDishka
 import infrastructure.bot.kbds.track_link as kbds
 from application.dto.link import LinkDTO
 from application.dto.request_context import RequestContextDTO
+from application.services.validate_link import ValidateLinkServise
 from application.use_cases.track_link import TrackLinkUseCase
 from errors.application import (
     LinkIsAlreadyTrackedError,
@@ -172,17 +173,29 @@ async def unknown_command_during_track_handler(
 
 
 @links_track_router.message(StateFilter(TrackLinkStates.waiting_for_link), F.text)
-async def on_link_input(message: Message, state: FSMContext) -> None:
+async def on_link_input(
+    message: Message,
+    state: FSMContext,
+    validate_link_service: FromDishka[ValidateLinkServise],
+) -> None:
     """Хэндлер для получения ссылки от пользователя.
 
     Args:
         message (Message): сообщение от пользователя
         state (FSMContext): контекст FSM
+        validate_link_service (ValidateLinkServise): сервис для валидации ссылки
 
     """
     logger.info(
         "Получена ссылка от пользователя", chat_id=message.chat.id, link=message.text
     )
+
+    if not validate_link_service.is_valid(link=message.text):
+        await message.answer(
+            "Ссылка некорректна, попробуйте снова или используйте /cancel для отмены",
+            reply_markup=kbds.add_link_kbd,
+        )
+        return
 
     await state.update_data(link=message.text)
     await message.answer(
