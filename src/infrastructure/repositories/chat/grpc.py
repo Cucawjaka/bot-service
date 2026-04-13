@@ -1,7 +1,7 @@
 import grpc
 
-import infrastructure.grpc.protos.scrapper_service.srcapper_serice_pb2 as pb2
-import infrastructure.grpc.protos.scrapper_service.srcapper_serice_pb2_grpc as pb2_grpc
+import infrastructure.grpc.protos.scrapper_service.srcapper_service_pb2 as pb2
+import infrastructure.grpc.protos.scrapper_service.srcapper_service_pb2_grpc as pb2_grpc
 from application.dto.request_context import RequestContextDTO
 from errors.application import (
     ChatDoesNotExistError,

@@ -2,7 +2,7 @@ import grpc
 import pytest
 from pytest_mock import AsyncMockType, MockerFixture
 
-import infrastructure.grpc.protos.scrapper_service.srcapper_serice_pb2 as pb2
+import infrastructure.grpc.protos.scrapper_service.srcapper_service_pb2 as pb2
 from application.dto.request_context import RequestContextDTO
 from errors.application import (
     ChatDoesNotExistError,

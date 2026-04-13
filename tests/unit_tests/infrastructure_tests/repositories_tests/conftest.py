@@ -4,7 +4,7 @@ from pytest_mock import AsyncMockType, MockerFixture
 
 from application.dto.request_context import RequestContextDTO
 from infrastructure.grpc.protos.scrapper_service import (
-    srcapper_serice_pb2_grpc as pb2_grpc,
+    srcapper_service_pb2_grpc as pb2_grpc,
 )
 from infrastructure.repositories.chat.grpc import (
     ChatRestRepository as ChatGrpcRepository,

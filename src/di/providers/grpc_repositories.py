@@ -3,7 +3,7 @@ from collections.abc import AsyncGenerator
 import grpc
 from dishka import Provider, Scope, provide
 
-import infrastructure.grpc.protos.scrapper_service.srcapper_serice_pb2_grpc as pb2_grpc
+import infrastructure.grpc.protos.scrapper_service.srcapper_service_pb2_grpc as pb2_grpc
 from application.interfaces.repositories.chat import IChatRepository
 from application.interfaces.repositories.link import ILinkRepository
 from config import HTTPClientsConfig
