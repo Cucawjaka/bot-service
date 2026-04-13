@@ -16,7 +16,7 @@ uvicorn = "^0.41.0"
 httpx = "^0.28.1"
 dishka = "^1.8.0"
 grpcio = "^1.78.0"
-testcontainers = "^4.14.1"
+
 
 
 [tool.poetry.group.dev.dependencies]
@@ -29,6 +29,7 @@ pytest-deadfixtures = "*"
 pytest-mock = "*"
 pytest-repeat = "*"
 pytest-asyncio = "*"
+testcontainers = "^4.14.1"
 
 mypy = ">=1.19.1,<2.0.0"
 grpcio-tools = ">=1.78.0,<2.0.0"
@@ -113,6 +114,13 @@ module = [
 ]
 ignore_errors = true
 follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = [
+  "asyncpg",
+  "asyncpg.*",
+]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = [
