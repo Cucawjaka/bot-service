@@ -7,6 +7,7 @@ variables:
 stages:
   - pre
   - lint_tests
+  - kafka_tests
 
 show_variables:
   stage: pre
@@ -43,7 +44,7 @@ Run linters and tests:
       poetry run black --check .
       poetry run ruff check --output-format=github --target-version=py311
       poetry run pytest tests --dead-fixtures --dup-fixtures
-      poetry run pytest tests -m "not e2e and not db_test and not kafka_test and not scrapper_kafka_bot"
+      poetry run pytest tests -m "not kafka_test"
 
 Run kafka tests:
   stage: kafka_tests
