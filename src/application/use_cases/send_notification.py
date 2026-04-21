@@ -1,3 +1,5 @@
+from dataclasses import dataclass, field
+
 import structlog
 
 from application.dto.link import LinkUpdatedDTO
@@ -7,18 +9,27 @@ from domain.notification import Notification
 logger = structlog.getLogger(__name__)
 
 
+@dataclass(frozen=True, slots=True)
+class NotificationSendResult:
+    """Результат работы use case."""
+
+    errors: dict[int, BaseException] = field(default_factory=dict)
+
+
 class SendNotificationUseCase:
     """Use case для обработки обновления ссылки."""
 
     def __init__(self, notification_service: UserNotificationService) -> None:
         self._notification_service = notification_service
 
-    async def execute(self, link_update: LinkUpdatedDTO) -> None:
+    async def execute(self, link_update: LinkUpdatedDTO) -> NotificationSendResult:
         """Обработка обновления ссылки.
 
         Args:
-            link_update (LinkUpdateDTO): данные обновления ссылки.
-            context (RequestContextDTO): контекст запроса.
+            link_update (LinkUpdatedDTO): данные обновления ссылки.
+
+        Returns:
+            NotificationSendResult: dto с информацией об ошибках
 
         """
         notifications: list[Notification] = [
@@ -43,3 +54,5 @@ class SendNotificationUseCase:
                 error=str(error),
                 chat_id=chat_id,
             )
+
+        return NotificationSendResult(errors=errors)
