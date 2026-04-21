@@ -1,0 +1,58 @@
+{
+  "type": "record",
+  "name": "LinkUpdateError",
+  "namespace": "linktracker.notification",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": ["long", "null"]
+    },
+    {
+      "name": "trace_id",
+      "type": ["string", "null"]
+    },
+    {
+      "name": "topic_name",
+      "type": "string"
+    },
+    {
+      "name": "partition",
+      "type": "int"
+    },
+    {
+      "name": "offset",
+      "type": "long"
+    },
+    {
+      "name": "key",
+      "type": ["bytes", "null"]
+    },
+    {
+      "name": "value",
+      "type": ["bytes", "null"]
+    },
+    {
+      "name": "error_name",
+      "type": "string"
+    },
+    {
+      "name": "error_message",
+      "type": "string"
+    },
+    {
+      "name": "failed_at",
+      "type": "string"
+    },
+    {
+      "name": "tg_chat_ids",
+      "type": [
+        "null",
+        {
+          "type": "array",
+          "items": "long"
+        }
+      ],
+      "default": null
+    }
+  ]
+}
