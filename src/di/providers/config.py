@@ -1,7 +1,15 @@
 import structlog
 from dishka import Provider, Scope, provide
 
-from config import GRPCServerCongig, HTTPClientsConfig, RestServerConfig, TelegramConfig
+from config import (
+    GRPCServerCongig,
+    HTTPClientsConfig,
+    KafkaConfig,
+    RedisConfig,
+    RestServerConfig,
+    SchemaRegistryConfig,
+    TelegramConfig,
+)
 
 logger = structlog.getLogger(__name__)
 
@@ -64,6 +72,51 @@ class ConfigProvider(Provider):
         """
         try:
             config = GRPCServerCongig()
+        except Exception as e:
+            logger.exception("Ошибка при загрузке конфигурации", error=str(e))
+            raise
+        return config
+
+    @provide(scope=Scope.APP)
+    def redis_config(self) -> RedisConfig:
+        """Создает и возвращает экземпляр конфигурации подключения к redis.
+
+        Returns
+            RedisConfig: объект с настройками подключения к redis.
+
+        """
+        try:
+            config = RedisConfig()
+        except Exception as e:
+            logger.exception("Ошибка при загрузке конфигурации", error=str(e))
+            raise
+        return config
+
+    @provide(scope=Scope.APP)
+    def kafka_config(self) -> KafkaConfig:
+        """Создает и возвращает экземпляр конфигурации работы с кафкой.
+
+        Returns
+            KafkaConfig: объект с настройками работы с кафкой.
+
+        """
+        try:
+            config = KafkaConfig()
+        except Exception as e:
+            logger.exception("Ошибка при загрузке конфигурации", error=str(e))
+            raise
+        return config
+
+    @provide(scope=Scope.APP)
+    def schema_registry_config(self) -> SchemaRegistryConfig:
+        """Создает и возвращает экземпляр конфигурации подключения к schema registry.
+
+        Returns
+            SchemaRegistryConfig: объект с настройками подключения к schema registry.
+
+        """
+        try:
+            config = SchemaRegistryConfig()
         except Exception as e:
             logger.exception("Ошибка при загрузке конфигурации", error=str(e))
             raise
