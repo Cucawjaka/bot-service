@@ -21,11 +21,13 @@ class AppConfig(BaseConfig):
     test_mode: bool = Field(default=False)
     grpc_server_mode: bool = Field(default=False)
     grpc_client_mode: bool = Field(default=False)
+    kafka_consumer_mode: bool = Field(default=False)
 
 
 class TelegramConfig(BaseConfig):
     """Класс с конфигурацией для Telegram бота."""
 
+    telegram_base_url: str = Field(default="https://api.telegram.org")
     bot_token: SecretStr = Field(default=...)
 
 
@@ -47,3 +49,60 @@ class HTTPClientsConfig(BaseConfig):
 
     scrapper_rest_base_url: str = Field(default=...)
     scrapper_grpc_endpoint: str = Field(default=...)
+
+
+class RedisConfig(BaseConfig):
+    """Класс с конфигурацией для redis."""
+
+    redis_host: str = Field(default=...)
+    redis_port: int = Field(default=...)
+    redis_password: SecretStr = Field(default=...)
+
+
+class KafkaConfig(BaseConfig):
+    """Класс с конфигурацией для кафки."""
+
+    kafka_notification_topic_name: str = Field(default=...)
+    kafka_notification_dlq_topic_name: str = Field(default=...)
+
+    kafka_message_processing_retries_count: int = Field(default=3)
+
+    kafka_bootstrap_servers: str = Field(default=...)
+
+    @property
+    def producer_config(self) -> dict[str, str | bool]:
+        """Конфиг для подключения продьюсера к кафке."""
+        return {
+            "bootstrap.servers": self.kafka_bootstrap_servers,
+            "acks": "all",
+            "enable.idempotence": True,
+            "client.id": "bot-service",
+        }
+
+    @property
+    def consumer_config(self) -> dict[str, str | bool | int]:
+        """Конфиг для подключения консьюмера к кафке."""
+        return {
+            "bootstrap.servers": self.kafka_bootstrap_servers,
+            "group.id": "bot-service-notifications",
+            "client.id": "bot-service",
+            "auto.offset.reset": "earliest",
+            "enable.auto.commit": False,
+            "enable.auto.offset.store": False,
+            "partition.assignment.strategy": "cooperative-sticky",
+            "max.poll.interval.ms": 300000,
+        }
+
+
+class SchemaRegistryConfig(BaseConfig):
+    """Класс с конфигурацией для подключения к schema registry."""
+
+    schema_registry_host: str = Field(default=...)
+    schema_registry_port: int = Field(default=...)
+
+    @property
+    def client_config(self) -> dict[str, str]:
+        """Конфиг для подключения к schema registry."""
+        return {
+            "url": f"http://{self.schema_registry_host}:{self.schema_registry_port}",
+        }
