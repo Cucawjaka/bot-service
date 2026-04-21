@@ -1,7 +1,7 @@
-from errors.programm_error import ProgrammError
+from errors.program_error import ProgramError
 
 
-class ApplicationError(ProgrammError):
+class ApplicationError(ProgramError):
     """Базовое исключение для ошибок, возникающих в слое приложения."""
 
 
@@ -31,3 +31,7 @@ class LinkIsNotSupportedError(ApplicationError):
 
 class LinkIsIncorrectError(ApplicationError):
     """При ошибке получения уведомлений по ссылке."""
+
+
+class NotificationSendFailedError(ApplicationError):
+    """При неудачной попытке отправить сообщенние в чат."""
