@@ -163,17 +163,6 @@ async def producer(kafka_config: KafkaConfig) -> AsyncGenerator[AIOProducer, Non
 
 
 @pytest_asyncio.fixture
-async def dlq_producer(kafka_config: KafkaConfig) -> AsyncGenerator[AIOProducer, None]:
-    """Создает продьюсер для работы с топиком уведомлений в кафке."""
-    producer = AIOProducer(producer_conf=kafka_config.producer_config)
-
-    try:
-        yield producer
-    finally:
-        await producer.close()
-
-
-@pytest_asyncio.fixture
 async def consumer(kafka_config: KafkaConfig) -> AsyncGenerator[AIOConsumer, None]:
     """Создает консьюмер для работы с топиком уведомлений в кафке."""
     consumer = AIOConsumer(consumer_conf=kafka_config.consumer_config)
