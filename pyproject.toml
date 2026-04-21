@@ -16,6 +16,8 @@ uvicorn = "^0.41.0"
 httpx = "^0.28.1"
 dishka = "^1.8.0"
 grpcio = "^1.78.0"
+confluent-kafka = {extras = ["avro", "schemaregistry"], version = "^2.14.0"}
+redis = "^7.4.0"
 
 
 
@@ -99,6 +101,8 @@ filterwarnings = [
 ]
 markers = [
     "e2e: end-to-end tests against dockerized service",
+    "kafka_test: test kafka operations in testcontainer",
+    "redis_test: test redis operations in testcontainer"
 ]
 
 [tool.mypy]
