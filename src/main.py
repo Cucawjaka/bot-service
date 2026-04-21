@@ -31,7 +31,7 @@ def main() -> None:
         return
 
     container = create_container(
-        repositories_provider=(
+        bot_repositories_provider=(
             GRPCRepositoriesProvider() if app_config.grpc_client_mode else None
         ),
         aiogram_provider=NoopAiogramProvider() if app_config.test_mode else None,
@@ -39,12 +39,7 @@ def main() -> None:
 
     dp: Dispatcher = create_dispatcher(container)
 
-    app: FastAPI = create_app(
-        dp,
-        container,
-        test_mode=app_config.test_mode,
-        grpc_mode=app_config.grpc_server_mode,
-    )
+    app: FastAPI = create_app(dp, container, app_config=app_config)
 
     uvicorn.run(
         app=app,
