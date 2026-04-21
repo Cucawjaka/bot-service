@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from pytest_mock import MockerFixture
 
 from application.interfaces.notification_sender import INotificationSender
+from config import AppConfig
 from di.container import create_container
 from infrastructure.rest_server.bootstrap import create_app
 
@@ -51,6 +52,13 @@ def client(
         aiogram_provider=TestAiogramProvider(mock_bot, mock_sender)
     )
 
-    app = create_app(dp, container, test_mode=True)
+    app_config = AppConfig(
+        test_mode=True,
+        grpc_client_mode=False,
+        grpc_server_mode=False,
+        kafka_consumer_mode=False,
+    )
+
+    app = create_app(dp, container, app_config=app_config)
     with TestClient(app) as test_client:
         yield test_client
