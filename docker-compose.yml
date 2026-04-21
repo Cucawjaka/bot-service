@@ -1,0 +1,49 @@
+services:
+  redis:
+    image: redis:8.4.2-alpine3.22
+    container_name: redis
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:6379:${REDIS_PORT}"
+    volumes:
+      - redisdata:/data
+    networks:
+      - bot
+    command:
+      [
+        "redis-server",
+        "--bind", "0.0.0.0",
+        "--appendonly", "yes",
+        "--appendfsync", "everysec",
+        "--requirepass", "${REDIS_PASSWORD}"
+      ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  application:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - 127.0.0.1:8000:8000 # для локального доступа к сервису
+    depends_on:
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - backend
+      - bot
+
+volumes:
+  redisdata:
+
+networks:
+  backend:
+    external: true
+  bot:
