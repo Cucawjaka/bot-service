@@ -3,6 +3,7 @@ from dishka import AsyncContainer
 from fastapi.testclient import TestClient
 from pytest_mock import MockerFixture
 
+from config import AppConfig
 from infrastructure.rest_server.bootstrap import create_app
 
 
@@ -12,17 +13,72 @@ def test_lifespan(mocker: MockerFixture) -> None:
     container = mocker.Mock(spec=AsyncContainer)
     bot = mocker.Mock(spec=Bot)
 
+    app_config = AppConfig(
+        test_mode=False,
+        grpc_client_mode=False,
+        grpc_server_mode=False,
+        kafka_consumer_mode=False,
+    )
+
     container.get.return_value = bot
 
-    app = create_app(dp, container)
+    app = create_app(dp, container, app_config)
 
-    with TestClient(app) as _:
+    with TestClient(app):
         bot.set_my_commands.assert_awaited_once()
         dp.start_polling.assert_called_once_with(
             bot, skip_updates=True, handle_signals=False, close_bot_session=False
         )
 
     dp.stop_polling.assert_awaited_once()
+    container.close.assert_awaited_once()
+
+
+def test_lifespan_with_errors(mocker: MockerFixture) -> None:
+    """Проверяет обработку ошибок в lifespan."""
+    dp = mocker.Mock(spec=Dispatcher)
+    container = mocker.Mock(spec=AsyncContainer)
+
+    app_config = AppConfig(
+        test_mode=True,
+        grpc_client_mode=False,
+        grpc_server_mode=True,
+        kafka_consumer_mode=True,
+    )
+
+    grpc_config = mocker.Mock()
+    grpc_config.grpc_server_endpoint = "127.0.0.1:50051"
+
+    supervisor = mocker.Mock()
+    supervisor.stop = mocker.AsyncMock(side_effect=RuntimeError("test"))
+
+    notification_dispatcher = mocker.Mock()
+    notification_dispatcher.start = mocker.AsyncMock()
+    notification_dispatcher.stop = mocker.AsyncMock(side_effect=RuntimeError("test"))
+
+    grpc_server = mocker.AsyncMock()
+    grpc_server.stop.side_effect = RuntimeError("test")
+
+    container.get = mocker.AsyncMock(
+        side_effect=[grpc_config, supervisor, notification_dispatcher]
+    )
+    container.close.side_effect = RuntimeError("test")
+
+    mocker.patch(
+        "infrastructure.rest_server.bootstrap.create_server",
+        return_value=grpc_server,
+    )
+
+    app = create_app(dp, container, app_config)
+
+    with TestClient(app):
+        supervisor.start.assert_called_once_with(container=container)
+        notification_dispatcher.start.assert_awaited_once()
+        grpc_server.start.assert_awaited_once()
+
+    notification_dispatcher.stop.assert_awaited_once()
+    supervisor.stop.assert_awaited_once()
+    grpc_server.stop.assert_awaited_once_with(None)
     container.close.assert_awaited_once()
 
 
@@ -46,14 +102,16 @@ def test_create_app(mocker: MockerFixture) -> None:
     mocker.patch("infrastructure.rest_server.bootstrap.validation_exception_handler")
     mocker.patch("infrastructure.rest_server.bootstrap.RequestValidationError")
 
-    create_app(dp, container)
-
-    create_lifespan_mock.assert_called_once_with(
-        container,
-        dp,
+    app_config = AppConfig(
         test_mode=False,
-        grpc_mode=False,
+        grpc_client_mode=False,
+        grpc_server_mode=False,
+        kafka_consumer_mode=False,
     )
+
+    create_app(dp, container, app_config)
+
+    create_lifespan_mock.assert_called_once_with(container, dp, app_config=app_config)
     setup_dishka_mock.assert_called_once_with(container=container, app=app_mock)
 
     app_mock.middleware.assert_called_once_with("http")
