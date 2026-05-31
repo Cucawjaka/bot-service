@@ -22,7 +22,13 @@ def test_lifespan(mocker: MockerFixture) -> None:
 
     container.get.return_value = bot
 
-    app = create_app(dp, container, app_config)
+    pushgateway_metrics_runner_mock = mocker.Mock()
+    app = create_app(
+        dp,
+        container,
+        pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
+        app_config=app_config,
+    )
 
     with TestClient(app):
         bot.set_my_commands.assert_awaited_once()
@@ -69,11 +75,18 @@ def test_lifespan_with_errors(mocker: MockerFixture) -> None:
         return_value=grpc_server,
     )
 
-    app = create_app(dp, container, app_config)
+    pushgateway_metrics_runner_mock = mocker.Mock()
+    app = create_app(
+        dp,
+        container,
+        pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
+        app_config=app_config,
+    )
 
     with TestClient(app):
         supervisor.start.assert_called_once_with(container=container)
         notification_dispatcher.start.assert_awaited_once()
+        pushgateway_metrics_runner_mock.start.asset_called_once()
         grpc_server.start.assert_awaited_once()
 
     notification_dispatcher.stop.assert_awaited_once()
@@ -109,11 +122,22 @@ def test_create_app(mocker: MockerFixture) -> None:
         kafka_consumer_mode=False,
     )
 
-    create_app(dp, container, app_config)
+    pushgateway_metrics_runner_mock = mocker.Mock()
+    create_app(
+        dp,
+        container,
+        pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
+        app_config=app_config,
+    )
 
-    create_lifespan_mock.assert_called_once_with(container, dp, app_config=app_config)
+    create_lifespan_mock.assert_called_once_with(
+        container,
+        dp,
+        pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
+        app_config=app_config,
+    )
     setup_dishka_mock.assert_called_once_with(container=container, app=app_mock)
 
     app_mock.middleware.assert_called_once_with("http")
-    app_mock.include_router.assert_called_once()
+    app_mock.include_router.assert_called()
     app_mock.exception_handler.assert_called_once()

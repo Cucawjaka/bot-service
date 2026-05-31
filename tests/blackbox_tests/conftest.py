@@ -59,6 +59,8 @@ def client(
         kafka_consumer_mode=False,
     )
 
-    app = create_app(dp, container, app_config=app_config)
+    app = create_app(
+        dp, container, pushgateway_metrics_runner=mocker.Mock(), app_config=app_config
+    )
     with TestClient(app) as test_client:
         yield test_client

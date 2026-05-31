@@ -10,27 +10,35 @@ from dishka import AsyncContainer
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from prometheusrock import PrometheusMiddleware
 
 from config import AppConfig, GRPCServerCongig
 from infrastructure.bot.handlers.core_router import COMMANDS
 from infrastructure.grpc_server.bootstrap import create_server
 from infrastructure.kafka.notifications.dispatcher import KafkaNotificationDispatcher
 from infrastructure.notify_workers_supervisor import NotifyRunnersSupervisor
-from infrastructure.rest_server.api.routers import notification_router
+from infrastructure.rest_server.api.metrics_router import router as metrics_router
+from infrastructure.rest_server.api.notification_router import notification_router
 from infrastructure.rest_server.exception_handlers import validation_exception_handler
 from infrastructure.rest_server.middlewares.log import log_middleware
+from infrastructure.runners.pushgateway_metrics import PushgatewayMetricsRunner
 
 logger = structlog.get_logger(__name__)
 
 
 def create_lifespan(  # noqa: C901, PLR0915
-    container: AsyncContainer, dp: Dispatcher, app_config: AppConfig
+    container: AsyncContainer,
+    dp: Dispatcher,
+    pushgateway_metrics_runner: PushgatewayMetricsRunner,
+    app_config: AppConfig,
 ) -> Callable[[FastAPI], contextlib.AbstractAsyncContextManager[None]]:
     """Создает lifespan для FastAPI приложения.
 
     Args:
         container (AsyncContainer): IoC контейнер
         dp (Dispatcher): диспетчер aiogram
+        pushgateway_metrics_runner (PushgatewayMetricsRunner): отправляет метрики
+            в pushgateway
         app_config (AppConfig): кофигурация приложения
 
     Returns:
@@ -50,6 +58,9 @@ def create_lifespan(  # noqa: C901, PLR0915
         notification_dispatcher = None
 
         try:
+            if app_config.monitoring_model == "PUSH":
+                pushgateway_metrics_runner.start()
+
             if not app_config.test_mode:
                 bot: Bot = await container.get(Bot)
 
@@ -91,6 +102,12 @@ def create_lifespan(  # noqa: C901, PLR0915
 
             yield
         finally:
+            if app_config.monitoring_model == "PUSH":
+                try:
+                    await pushgateway_metrics_runner.stop()
+                except Exception:
+                    logger.exception("Ошибка при остановке pushgateway_metrics_runner")
+
             if app_config.kafka_consumer_mode:
                 if notification_dispatcher is not None:
                     try:
@@ -132,13 +149,18 @@ def create_lifespan(  # noqa: C901, PLR0915
 
 
 def create_app(
-    dp: Dispatcher, container: AsyncContainer, app_config: AppConfig
+    dp: Dispatcher,
+    container: AsyncContainer,
+    pushgateway_metrics_runner: PushgatewayMetricsRunner,
+    app_config: AppConfig,
 ) -> FastAPI:
     """Создает FastAPI приложение с настроенным lifespan.
 
     Args:
         dp (Dispatcher): диспетчер aiogram
         container (AsyncContainer): IoC контейнер
+        pushgateway_metrics_runner (PushgatewayMetricsRunner): отправляет метрики
+            в pushgateway
         app_config (AppConfig): кофигурация приложения
 
     Returns:
@@ -146,7 +168,12 @@ def create_app(
 
     """
     app = FastAPI(
-        lifespan=create_lifespan(container, dp, app_config=app_config),
+        lifespan=create_lifespan(
+            container,
+            dp,
+            pushgateway_metrics_runner=pushgateway_metrics_runner,
+            app_config=app_config,
+        ),
         docs_url="/docs",
         title="Bot Service API",
     )
@@ -154,8 +181,14 @@ def create_app(
     setup_dishka(container=container, app=app)
 
     app.middleware("http")(log_middleware)
+    app.add_middleware(
+        PrometheusMiddleware,
+        app_name="bot-service",
+        remove_labels=["headers"],
+    )
 
     app.include_router(notification_router)
+    app.include_router(metrics_router)
 
     app.exception_handler(RequestValidationError)(validation_exception_handler)
 

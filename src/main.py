@@ -3,12 +3,13 @@ from typing import TYPE_CHECKING
 import structlog
 import uvicorn
 
-from config import AppConfig, RestServerConfig
+from config import AppConfig, MetricsConfig, RestServerConfig
 from di.container import create_container
 from di.providers.aiogram_noop import NoopAiogramProvider
 from di.providers.grpc_repositories import GRPCRepositoriesProvider
 from infrastructure.bot.bootstrap import create_dispatcher
 from infrastructure.rest_server.bootstrap import create_app
+from infrastructure.runners.pushgateway_metrics import PushgatewayMetricsRunner
 from logger_config import configure_logging
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ def main() -> None:
     try:
         app_config = AppConfig()
         rest_server_config = RestServerConfig()
+        metrics_config = MetricsConfig()
     except Exception as e:
         logger.exception("Ошибка при загрузке конфигурации", error=str(e))
         return
@@ -39,7 +41,14 @@ def main() -> None:
 
     dp: Dispatcher = create_dispatcher(container)
 
-    app: FastAPI = create_app(dp, container, app_config=app_config)
+    pushgateway_metrics_runner = PushgatewayMetricsRunner(metrics_config=metrics_config)
+
+    app: FastAPI = create_app(
+        dp,
+        container,
+        pushgateway_metrics_runner=pushgateway_metrics_runner,
+        app_config=app_config,
+    )
 
     uvicorn.run(
         app=app,
