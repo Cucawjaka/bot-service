@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +20,7 @@ class AppConfig(BaseConfig):
 
     test_mode: bool = Field(default=False)
     grpc_server_mode: bool = Field(default=False)
+    monitoring_model: Literal["PULL", "PUSH"] = Field(default="PULL")
     grpc_client_mode: bool = Field(default=False)
     kafka_consumer_mode: bool = Field(default=False)
 
@@ -106,3 +107,11 @@ class SchemaRegistryConfig(BaseConfig):
         return {
             "url": f"http://{self.schema_registry_host}:{self.schema_registry_port}",
         }
+
+
+class MetricsConfig(BaseConfig):
+    """Класс с настройками сбора метрик."""
+
+    pushgateway_url: str = Field(default="http://pushgateway:9091")
+    job: str = Field(default="bot-service")
+    push_metrics_interval_s: int = Field(default=60)
