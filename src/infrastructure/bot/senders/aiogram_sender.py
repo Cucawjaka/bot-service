@@ -1,6 +1,7 @@
 from aiogram import Bot
 
 from domain.notification import Notification
+from infrastructure.metrics.metrics import SEND_NOTIFICATION_COUNTER
 
 
 class AiogramSender:
@@ -19,3 +20,5 @@ class AiogramSender:
         await self._bot.send_message(
             chat_id=notification.chat_id, text=notification.message
         )
+
+        SEND_NOTIFICATION_COUNTER.inc()

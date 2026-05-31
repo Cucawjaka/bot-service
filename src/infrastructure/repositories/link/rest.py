@@ -11,6 +11,7 @@ from errors.application import (
     NotFoundError,
 )
 from infrastructure.enums.api_error_codes import ApiErrorCode
+from infrastructure.metrics.metrics import observe_command_duration
 from logger_config import TRACE_HEADER_NAME
 
 
@@ -20,6 +21,7 @@ class LinkRestRepository:
     def __init__(self, client: httpx.AsyncClient) -> None:
         self._client = client
 
+    @observe_command_duration(scope="scrapper_sync_api", scope_type="POST links")
     async def add(self, save_link_dto: LinkDTO, context: RequestContextDTO) -> None:
         """Добавляет ссылку для отслеживания.
 
@@ -82,6 +84,7 @@ class LinkRestRepository:
                 msg = f"Непредвиденный статус код {response.status_code}"
                 raise IntegrationError(msg)
 
+    @observe_command_duration(scope="scrapper_sync_api", scope_type="DELETE links")
     async def delete(
         self, link_to_delete_dto: LinkToDeleteDTO, context: RequestContextDTO
     ) -> None:
@@ -124,6 +127,7 @@ class LinkRestRepository:
                 msg = f"Непредвиденный статус код {response.status_code}"
                 raise IntegrationError(msg)
 
+    @observe_command_duration(scope="scrapper_sync_api", scope_type="GET links")
     async def get_all(self, chat_id: int, context: RequestContextDTO) -> list[LinkDTO]:
         """Возвращает список отслеживаемых ссылок.
 

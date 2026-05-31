@@ -281,7 +281,7 @@ async def serializer(
 async def dlq_serializer(
     schema_registry_client: AsyncSchemaRegistryClient,
     kafka_notification_dlq_schema: str,
-) -> None:
+) -> AsyncAvroSerializer:
     """Создает класс для сериализации сообщений в avro для dlq топика."""
     return await AsyncAvroSerializer(
         schema_registry_client=schema_registry_client,  # type: ignore  # noqa: PGH003

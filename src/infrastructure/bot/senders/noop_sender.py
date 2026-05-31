@@ -1,4 +1,5 @@
 from domain.notification import Notification
+from infrastructure.metrics.metrics import SEND_NOTIFICATION_COUNTER
 
 
 class NoopSender:
@@ -11,4 +12,4 @@ class NoopSender:
             notification (Notification): уведомление для отправки.
 
         """
-        return
+        SEND_NOTIFICATION_COUNTER.inc()

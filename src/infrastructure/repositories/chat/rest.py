@@ -6,6 +6,7 @@ from errors.application import (
     ChatIsAlreadyRegisterError,
     IntegrationError,
 )
+from infrastructure.metrics.metrics import observe_command_duration
 from logger_config import TRACE_HEADER_NAME
 
 
@@ -15,6 +16,9 @@ class ChatRestRepository:
     def __init__(self, client: httpx.AsyncClient) -> None:
         self._client = client
 
+    @observe_command_duration(
+        scope="scrapper_sync_api", scope_type="POST chats/{chat_id}"
+    )
     async def register(self, chat_id: int, context: RequestContextDTO) -> None:
         """Регистрирует чат.
 
@@ -55,6 +59,9 @@ class ChatRestRepository:
                 msg = f"Непредвиденный статус код {response.status_code}"
                 raise IntegrationError(msg)
 
+    @observe_command_duration(
+        scope="scrapper_sync_api", scope_type="DELETE chats/{chat_id}"
+    )
     async def delete(self, chat_id: int, context: RequestContextDTO) -> None:
         """Удаляет чат.
 
