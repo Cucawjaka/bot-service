@@ -8,6 +8,7 @@ from application.interfaces.repositories.link import ILinkRepository
 from config import HTTPClientsConfig
 from infrastructure.repositories.chat.rest import ChatRestRepository
 from infrastructure.repositories.link.rest import LinkRestRepository
+from logger_config import SOURCE_SERVICE_HEADER_NAME
 
 
 class RestRepositoriesProvider(Provider):
@@ -26,7 +27,11 @@ class RestRepositoriesProvider(Provider):
             httpx.AsyncClient: экземпляр httpx.AsyncClient.
 
         """
-        client = httpx.AsyncClient(base_url=config.scrapper_rest_base_url)
+        client = httpx.AsyncClient(
+            base_url=config.scrapper_rest_base_url,
+            headers={SOURCE_SERVICE_HEADER_NAME: "bot-service"},
+        )
+
         try:
             yield client
         finally:
