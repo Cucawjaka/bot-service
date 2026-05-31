@@ -1780,6 +1780,39 @@ dev = ["pre-commit", "tox"]
 testing = ["pytest", "pytest-benchmark"]
 
 [[package]]
+name = "prometheus-client"
+version = "0.25.0"
+description = "Python client for the Prometheus monitoring system."
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "prometheus_client-0.25.0-py3-none-any.whl", hash = "sha256:d5aec89e349a6ec230805d0df882f3807f74fd6c1a2fa86864e3c2279059fed1"},
+    {file = "prometheus_client-0.25.0.tar.gz", hash = "sha256:5e373b75c31afb3c86f1a52fa1ad470c9aace18082d39ec0d2f918d11cc9ba28"},
+]
+
+[package.extras]
+aiohttp = ["aiohttp"]
+django = ["django"]
+twisted = ["twisted"]
+
+[[package]]
+name = "prometheusrock"
+version = "0.2.0"
+description = "Prometheus middleware for Starlette and FastAPI"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "prometheusrock-0.2.0-py3-none-any.whl", hash = "sha256:e98723a30ab2cfcfd173cc5fd25c2dd3a492e53ca07ee1fc21b0bf986a97944e"},
+    {file = "prometheusrock-0.2.0.tar.gz", hash = "sha256:8855f2f1fea43ff7570c39b49755b9eb9f1b193395da241d805f1819eda0efe7"},
+]
+
+[package.dependencies]
+prometheus-client = "*"
+starlette = "*"
+
+[[package]]
 name = "propcache"
 version = "0.4.1"
 description = "Accelerated property cache"
@@ -2768,4 +2801,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "e010c31b7e4662f431fe8bf766d3a7f6d56af2e447c242e3a7e729695af49dd8"
+content-hash = "206559bf9a127e224e3ec37d628e9075a9bbdaa614320481f5a9790460f37f70"
