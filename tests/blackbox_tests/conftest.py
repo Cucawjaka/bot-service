@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from pytest_mock import MockerFixture
 
 from application.interfaces.notification_sender import INotificationSender
-from config import AppConfig
+from config import AppConfig, RestServerConfig
 from di.container import create_container
 from infrastructure.rest_server.bootstrap import create_app
 
@@ -59,8 +59,18 @@ def client(
         kafka_consumer_mode=False,
     )
 
+    rest_server_config = RestServerConfig(
+        rest_server_host="0.0.0.0",  # noqa: S104
+        rest_server_port=8000,
+        metrics_port=8011,
+    )
+
     app = create_app(
-        dp, container, pushgateway_metrics_runner=mocker.Mock(), app_config=app_config
+        dp,
+        container,
+        pushgateway_metrics_runner=mocker.Mock(),
+        app_config=app_config,
+        rest_server_config=rest_server_config,
     )
     with TestClient(app) as test_client:
         yield test_client

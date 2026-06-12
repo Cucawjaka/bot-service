@@ -3,7 +3,7 @@ from dishka import AsyncContainer
 from fastapi.testclient import TestClient
 from pytest_mock import MockerFixture
 
-from config import AppConfig
+from config import AppConfig, RestServerConfig
 from infrastructure.rest_server.bootstrap import create_app
 
 
@@ -20,6 +20,12 @@ def test_lifespan(mocker: MockerFixture) -> None:
         kafka_consumer_mode=False,
     )
 
+    rest_server_config = RestServerConfig(
+        rest_server_host="0.0.0.0",  # noqa: S104
+        rest_server_port=8000,
+        metrics_port=8011,
+    )
+
     container.get.return_value = bot
 
     pushgateway_metrics_runner_mock = mocker.Mock()
@@ -28,6 +34,7 @@ def test_lifespan(mocker: MockerFixture) -> None:
         container,
         pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
         app_config=app_config,
+        rest_server_config=rest_server_config,
     )
 
     with TestClient(app):
@@ -50,6 +57,12 @@ def test_lifespan_with_errors(mocker: MockerFixture) -> None:
         grpc_client_mode=False,
         grpc_server_mode=True,
         kafka_consumer_mode=True,
+    )
+
+    rest_server_config = RestServerConfig(
+        rest_server_host="0.0.0.0",  # noqa: S104
+        rest_server_port=8000,
+        metrics_port=8011,
     )
 
     grpc_config = mocker.Mock()
@@ -81,6 +94,7 @@ def test_lifespan_with_errors(mocker: MockerFixture) -> None:
         container,
         pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
         app_config=app_config,
+        rest_server_config=rest_server_config,
     )
 
     with TestClient(app):
@@ -122,12 +136,19 @@ def test_create_app(mocker: MockerFixture) -> None:
         kafka_consumer_mode=False,
     )
 
+    rest_server_config = RestServerConfig(
+        rest_server_host="0.0.0.0",  # noqa: S104
+        rest_server_port=8000,
+        metrics_port=8011,
+    )
+
     pushgateway_metrics_runner_mock = mocker.Mock()
     create_app(
         dp,
         container,
         pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
         app_config=app_config,
+        rest_server_config=rest_server_config,
     )
 
     create_lifespan_mock.assert_called_once_with(
@@ -135,6 +156,7 @@ def test_create_app(mocker: MockerFixture) -> None:
         dp,
         pushgateway_metrics_runner=pushgateway_metrics_runner_mock,
         app_config=app_config,
+        rest_server_config=rest_server_config,
     )
     setup_dishka_mock.assert_called_once_with(container=container, app=app_mock)
 

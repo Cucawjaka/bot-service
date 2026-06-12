@@ -48,6 +48,7 @@ def main() -> None:
         container,
         pushgateway_metrics_runner=pushgateway_metrics_runner,
         app_config=app_config,
+        rest_server_config=rest_server_config,
     )
 
     uvicorn.run(

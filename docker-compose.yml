@@ -30,7 +30,8 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - 127.0.0.1:8000:8000 # для локального доступа к сервису
+      - 127.0.0.1:8000:8000 
+      - 127.0.0.1:8011:${METRICS_PORT}
     depends_on:
       redis:
         condition: service_healthy

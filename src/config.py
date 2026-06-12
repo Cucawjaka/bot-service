@@ -38,6 +38,8 @@ class RestServerConfig(BaseConfig):
     rest_server_host: str = Field(default=...)
     rest_server_port: int = Field(default=...)
 
+    metrics_port: int = Field(default=8011)
+
 
 class GRPCServerCongig(BaseConfig):
     """Класс с конфигурацией для gRPC сервера."""
